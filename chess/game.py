@@ -34,7 +34,7 @@ FONT = HERE / "assets" / "jetbrains-mono-subset.woff2"
 REPO = os.environ.get("GITHUB_REPOSITORY", "rooshikeshbhatt/rooshikeshbhatt")
 OWNER = os.environ.get("REPO_OWNER", REPO.split("/")[0])
 START, END = "<!-- CHESS:START -->", "<!-- CHESS:END -->"
-MOVE_RE = re.compile(r"^chess\|move\|([a-h][1-8][a-h][1-8][qrbn]?)\|(\d{1,5})$")
+MOVE_RE = re.compile(r"(?:^|\s)chess\|move\|([a-h][1-8][a-h][1-8][qrbn]?)\|(\d{1,5})$")
 USER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 PIECE_NAMES = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop",
@@ -219,9 +219,34 @@ def render_board(state):
 
 
 # ---------------------------------------------------------------------------- README section
-def issue_link(title):
-    body = "### 👉 Almost done! Press the green button below to play this move.\n\nNo need to change anything. A bot plays it on the board in about a minute. ♟"
+def issue_link(title, body):
     return f"https://github.com/{REPO}/issues/new?title={quote(title, safe='')}&body={quote(body, safe='')}"
+
+
+def describe(board, mv):
+    """Plain-English description of a move, e.g. 'knight b1 to c3'."""
+    if board.is_castling(mv):
+        return "king castles " + ("short (kingside)" if chess.square_file(mv.to_square) == 6 else "long (queenside)")
+    piece = PIECE_NAMES[board.piece_type_at(mv.from_square)]
+    text = f"{piece} {chess.square_name(mv.from_square)} to {chess.square_name(mv.to_square)}"
+    if board.is_capture(mv):
+        text += ", capturing"
+    if mv.promotion:
+        text += f", becomes a {PROMO[chess.piece_symbol(mv.promotion)]}"
+    return text
+
+
+def move_issue(board, mv, ply):
+    san = board.san(mv)
+    side = "White" if board.turn == chess.WHITE else "Black"
+    title = f"♟ Play {san} · chess|move|{mv.uci()}|{ply}"
+    body = (f"## ♟ You're playing **{san}** for {side} ({describe(board, mv)})\n\n"
+            "### ✅ Last step: click the green **Create** button\n"
+            "It's at the bottom right of this page. On some accounts it says **Submit new issue**.\n\n"
+            "Please don't change the title. It tells the bot which move to play.\n\n"
+            "🤖 About a minute after you click, a bot plays your move, replies here and closes this issue. "
+            f"Then refresh the profile to see the board: https://github.com/{OWNER}")
+    return issue_link(title, body)
 
 
 def move_label(ply, san):
@@ -239,10 +264,20 @@ def readme_section(state, board_path):
            '<p align="center">',
            f"  <b>Game #{state['game']} · {side} to move · move {board.fullmove_number}</b>",
            "</p>", "",
-           "> **How to play (2 clicks, free GitHub account needed)**<br />",
-           "> **1.** Click a square in the table below.<br />",
-           "> **2.** On the page that opens, press the **green button** at the bottom. That's it!<br />",
-           "> A bot plays your move within a minute and adds your name to the board.", "",
+           '<p align="center">',
+           '  <img src="./assets/how-to-play.svg" width="100%" alt="How to play: 1. In the table below, click the square you want your piece to move to. '
+           '2. On the GitHub page that opens, click the green Create button at the bottom right. 3. Refresh after about a minute: your move and name are on the board." />',
+           "</p>", "",
+           "> [!TIP]",
+           "> **New to GitHub? Here's exactly what to do (about 30 seconds):**",
+           ">",
+           "> 1. In the table below, find the piece you want to move, then click the square you want it to go to.",
+           "> 2. A GitHub page opens with everything already filled in. Don't change anything.",
+           "> 3. Click the green **Create** button at the bottom right. On some accounts it says **Submit new issue**.",
+           "> 4. Wait about a minute, then refresh this page. Your move is on the board and your name is under **Who played what**.",
+           ">",
+           "> Not signed in? GitHub asks you to sign in or create a free account first. If you land somewhere else afterwards, just come back and click your move again.",
+           "",
            "<details open>", f"<summary><b>👉 Pick {side}'s next move</b></summary>", "<br />", "",
            "| piece | from | play it |", "| :-- | :--: | :-- |"]
     by_from = {}
@@ -258,7 +293,7 @@ def readme_section(state, board_path):
                 label = "O-O" if chess.square_file(mv.to_square) == 6 else "O-O-O"
             if mv.promotion:
                 label += f"={chess.piece_symbol(mv.promotion).upper()}"
-            links.append(f"[{label}]({issue_link(f'chess|move|{mv.uci()}|{ply}')})")
+            links.append(f"[{label}]({move_issue(board, mv, ply)})")
         out.append(f"| {PIECE_GLYPH[pt]} {PIECE_NAMES[pt]} | **{chess.square_name(sq)}** | {' · '.join(links)} |")
     out += ["", "</details>", "", "<details>", "<summary><b>📜 Who played what</b></summary>", "<br />", ""]
     if state["moves"]:
@@ -337,7 +372,7 @@ def play():
     state = load()
     board = board_of(state)
 
-    if title.lower() == "chess|new":
+    if re.search(r"(?:^|\s)chess\|new$", title.lower()):
         if user.lower() != OWNER.lower():
             return reply(f"Only @{OWNER} can reset the game. You can still play the next move from the [profile]({profile}). ♟")
         state = new_state(state["game"] + 1, state["history"], state["players"])
@@ -345,7 +380,7 @@ def play():
         save(state); write_readme(state, path); commit_msg(f"chess: new game #{state['game']}")
         return reply(f"New game #{state['game']} started. [Make the first move]({profile})!")
 
-    m = MOVE_RE.match(title)
+    m = MOVE_RE.search(title)
     if not m:
         return reply("I couldn't read that move. Please use one of the links on the "
                      f"[profile]({profile}): they fill everything in for you.")
@@ -363,7 +398,7 @@ def play():
     state["moves"].append({"ply": ply, "uci": uci, "san": san, "user": user,
                            "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")})
     state["players"][user] = state["players"].get(user, 0) + 1
-    msg = f"♟ @{user} played **{move_label(ply, san)}**. Thanks for playing!"
+    msg = f"♟ Nice move, @{user}! You played **{move_label(ply, san)}**."
 
     outcome = board.outcome(claim_draw=True)
     if outcome:
@@ -377,7 +412,8 @@ def play():
     else:
         side = "White" if board.turn == chess.WHITE else "Black"
         state["fen"] = board.fen()
-        msg += f" It's {side}'s turn now. [See the board]({profile})."
+        msg += (f"\n\nThe board on the [profile]({profile}) is updated. Refresh it to see your move "
+                f"and your name under **Who played what**. It's {side}'s turn now. Share it with a friend to play next! 🎉")
     path = render_board(state)
     save(state)
     write_readme(state, path)

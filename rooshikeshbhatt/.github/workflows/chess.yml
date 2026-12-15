@@ -1,0 +1,67 @@
+name: Community chess
+
+# Anyone can play: the move links in the README open an issue titled
+# "chess|move|<uci>|<ply>". This workflow plays the move, updates the board
+# and the README, then replies to the issue and closes it.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+# one move at a time
+concurrency:
+  group: chess
+  cancel-in-progress: false
+
+jobs:
+  move:
+    if: startsWith(github.event.issue.title, 'chess|')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install python-chess
+        run: pip install -r chess/requirements.txt
+
+      # Untrusted input (issue title / user) is passed only through env vars,
+      # never pasted into the shell script itself.
+      - name: Play the move
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPLY_FILE: ${{ runner.temp }}/reply.md
+          COMMIT_FILE: ${{ runner.temp }}/commit.txt
+        run: python chess/game.py
+
+      - name: Commit the new board
+        env:
+          COMMIT_FILE: ${{ runner.temp }}/commit.txt
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A chess README.md
+            git commit -F "$COMMIT_FILE"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Reply and close the issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPLY_FILE: ${{ runner.temp }}/reply.md
+        run: |
+          [ -s "$REPLY_FILE" ] || echo "Something went wrong while playing that move. Please try again from the profile." > "$REPLY_FILE"
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$REPLY_FILE"
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"

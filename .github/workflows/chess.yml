@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   move:
-    if: startsWith(github.event.issue.title, 'chess|')
+    if: contains(github.event.issue.title, 'chess|')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
