@@ -72,31 +72,31 @@
 <!-- CHESS:START -->
 
 <p align="center">
-  <img src="./chess/boards/board-1-0.svg" width="460" alt="Community chess board, game #1, White to move" />
+  <img src="./chess/boards/board-1-1.svg" width="460" alt="Community chess board, game #1, Black to move" />
 </p>
 
 <p align="center">
-  <b>Game #1 · White to move · move 1</b><br />
+  <b>Game #1 · Black to move · move 1</b><br />
   Anyone can play, one move at a time. Pick a move below, then press <b>Submit new issue</b>.<br />
   A bot plays it within a minute and adds your name to the board's history.
 </p>
 
 <details open>
-<summary><b>👉 Pick White's next move</b></summary>
+<summary><b>👉 Pick Black's next move</b></summary>
 <br />
 
 | piece | from | play it |
 | :-- | :--: | :-- |
-| ♞ knight | **b1** | [a3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb1a3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [c3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb1c3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♞ knight | **g1** | [f3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg1f3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [h3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg1h3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **a2** | [a3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ca2a3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [a4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ca2a4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **b2** | [b3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb2b3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [b4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb2b4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **c2** | [c3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cc2c3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [c4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cc2c4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **d2** | [d3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cd2d3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [d4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cd2d4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **e2** | [e3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ce2e3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [e4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ce2e4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **f2** | [f3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cf2f3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [f4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cf2f4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **g2** | [g3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg2g3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [g4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg2g4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
-| ♟ pawn | **h2** | [h3](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ch2h3%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [h4](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ch2h4%7C0&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♞ knight | **b8** | [a6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb8a6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [c6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb8c6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♞ knight | **g8** | [f6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg8f6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [h6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg8h6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **a7** | [a5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ca7a5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [a6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ca7a6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **b7** | [b5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb7b5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [b6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cb7b6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **c7** | [c5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cc7c5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [c6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cc7c6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **d7** | [d5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cd7d5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [d6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cd7d6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **e7** | [e5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ce7e5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [e6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ce7e6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **f7** | [f5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cf7f5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [f6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cf7f6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **g7** | [g5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg7g5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [g6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Cg7g6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
+| ♟ pawn | **h7** | [h5](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ch7h5%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) · [h6](https://github.com/rooshikeshbhatt/rooshikeshbhatt/issues/new?title=chess%7Cmove%7Ch7h6%7C1&body=Press%20%2A%2ASubmit%20new%20issue%2A%2A%20to%20play%20this%20move.%20%E2%99%9F) |
 
 </details>
 
@@ -104,7 +104,9 @@
 <summary><b>📜 Who played what</b></summary>
 <br />
 
-No moves yet in this game. Be the first! 🎉
+| # | move | player | date |
+| --: | :-- | :-- | :-- |
+| 1 | `1. e4` | [@rooshikeshbhatt](https://github.com/rooshikeshbhatt) | 2026-12-15 |
 
 </details>
 
@@ -112,7 +114,9 @@ No moves yet in this game. Be the first! 🎉
 <summary><b>🏆 Top players (all games)</b></summary>
 <br />
 
-The leaderboard is empty. Your name could be first.
+| moves | player |
+| --: | :-- |
+| 1 | [@rooshikeshbhatt](https://github.com/rooshikeshbhatt) |
 
 </details>
 
