@@ -71,46 +71,140 @@ def board_of(state):
 
 
 # ---------------------------------------------------------------------------- board image
+# 16x16 pixel sprites (retro computer-chess style), drawn as shapes so they look the same everywhere
+SPRITES = {
+    chess.PAWN: [
+        "................", "................", "................", "......####......", ".....######.....",
+        ".....######.....", "......####......", ".....######.....", "......####......", "......####......",
+        ".....######.....", "....########....", "...##########...", "...##########...", "................", "................"],
+    chess.ROOK: [
+        "................", "................", "...##.####.##...", "...##.####.##...", "...##########...",
+        "....########....", ".....######.....", ".....######.....", ".....######.....", ".....######.....",
+        ".....######.....", "....########....", "...##########...", "...##########...", "................", "................"],
+    chess.KNIGHT: [
+        "................", "................", "......##........", ".....#####......", "....#######.....",
+        "...####.####....", "...#########....", "..##########....", "..###..######...", ".......######...",
+        "......#######...", ".....########...", "...##########...", "...##########...", "................", "................"],
+    chess.BISHOP: [
+        "................", ".......##.......", "......####......", ".....##.###.....", ".....#.####.....",
+        ".....######.....", "......####......", ".....######.....", "......####......", "......####......",
+        ".....######.....", "....########....", "...##########...", "...##########...", "................", "................"],
+    chess.QUEEN: [
+        "................", "..#....##....#..", "..#....##....#..", "..##..####..##..", "..############..",
+        "...##########...", "....########....", ".....######.....", ".....######.....", ".....######.....",
+        "....########....", "...##########...", "..############..", "..############..", "................", "................"],
+    chess.KING: [
+        "................", ".......##.......", "......####......", ".......##.......", "....########....",
+        "...##########...", "...##########...", "....########....", ".....######.....", ".....######.....",
+        "....########....", "...##########...", "..############..", "..############..", "................", "................"],
+}
+for _rows in SPRITES.values():
+    assert len(_rows) == 16 and all(len(r) == 16 for r in _rows)
+
+SQ = 52                      # square size
+PX = 3                       # sprite pixel size (16 * 3 = 48)
+WHITE_FILL, BLACK_FILL = "#eafff0", AMBER
+LIGHT_SQ, DARK_SQ, GRID = "#163d22", "#0c2414", "#2b6a3d"
+
+
+def sprite_path(rows, ox, oy, px=PX):
+    d = []
+    for r, row in enumerate(rows):
+        c = 0
+        while c < 16:
+            if row[c] == "#":
+                start = c
+                while c < 16 and row[c] == "#":
+                    c += 1
+                d.append(f"M{ox + start * px} {oy + r * px}h{(c - start) * px}v{px}h-{(c - start) * px}z")
+            else:
+                c += 1
+    return "".join(d)
+
+
+def _font(name):
+    f = HERE / "assets" / name
+    return base64.b64encode(f.read_bytes()).decode() if f.exists() else ""
+
+
 def render_board(state):
     board = board_of(state)
     last = board.peek() if board.move_stack else None
-    check_sq = board.king(board.turn) if board.is_check() else None
-    inner = chess.svg.board(
-        board, size=420, coordinates=True, lastmove=last, check=check_sq,
-        colors={"square light": "#a9d8b3", "square dark": "#3f7d4f",
-                "square light lastmove": "#f3dc8a", "square dark lastmove": "#c9a83f",
-                "margin": BG, "coord": DIM, "inner border": LINE, "outer border": BG})
-    inner = re.sub(r"^<\?xml[^>]*>\s*", "", inner)
-    inner = re.sub(r"<svg ", '<svg x="20" y="40" ', inner, count=1)
-    inner = re.sub(r'width="420" height="420"', 'width="420" height="420"', inner)
-
-    turn = "white" if board.turn == chess.WHITE else "black"
-    status = f"{turn} to move  ·  move {board.fullmove_number}"
+    esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    W, H = 520, 676
+    bx, by = 58, 86                                   # board origin
+    parts = []
+    # squares + terminal grid
+    for rank in range(8):
+        for file in range(8):
+            x, y = bx + file * SQ, by + (7 - rank) * SQ
+            light = (rank + file) % 2 == 1
+            parts.append(f'<rect x="{x}" y="{y}" width="{SQ}" height="{SQ}" fill="{LIGHT_SQ if light else DARK_SQ}"/>')
+    for i in range(9):
+        parts.append(f'<line x1="{bx + i*SQ}" y1="{by}" x2="{bx + i*SQ}" y2="{by + 8*SQ}" stroke="{GRID}"/>')
+        parts.append(f'<line x1="{bx}" y1="{by + i*SQ}" x2="{bx + 8*SQ}" y2="{by + i*SQ}" stroke="{GRID}"/>')
+    # last move: tinted squares + terminal-style corner brackets
+    if last:
+        for sq in (last.from_square, last.to_square):
+            x, y = bx + chess.square_file(sq) * SQ, by + (7 - chess.square_rank(sq)) * SQ
+            k = 12
+            parts.append(f'<rect x="{x+1}" y="{y+1}" width="{SQ-2}" height="{SQ-2}" fill="{G}" fill-opacity=".14"/>')
+            parts.append(f'<path d="M{x+3} {y+3+k}v-{k}h{k} M{x+SQ-3-k} {y+3}h{k}v{k} M{x+SQ-3} {y+SQ-3-k}v{k}h-{k} '
+                         f'M{x+3+k} {y+SQ-3}h-{k}v-{k}" fill="none" stroke="{G}" stroke-width="2"/>')
+    # check: blinking red frame on the king
     if board.is_check():
-        status += "  ·  CHECK!"
-    lastline = ""
+        ks = board.king(board.turn)
+        x, y = bx + chess.square_file(ks) * SQ, by + (7 - chess.square_rank(ks)) * SQ
+        parts.append(f'<rect x="{x+2}" y="{y+2}" width="{SQ-4}" height="{SQ-4}" fill="#ff5f6d" fill-opacity=".18" stroke="#ff5f6d" stroke-width="2">'
+                     f'<animate attributeName="opacity" values="1;.25" keyTimes="0;.5" calcMode="discrete" dur="1s" repeatCount="indefinite"/></rect>')
+    # pieces (dark outline first, then fill)
+    for sq, piece in board.piece_map().items():
+        x = bx + chess.square_file(sq) * SQ + (SQ - 16 * PX) // 2
+        y = by + (7 - chess.square_rank(sq)) * SQ + (SQ - 16 * PX) // 2
+        rows = SPRITES[piece.piece_type]
+        fill = WHITE_FILL if piece.color == chess.WHITE else BLACK_FILL
+        outline = "".join(sprite_path(rows, x + dx, y + dy) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+        parts.append(f'<path d="{outline}" fill="#020603"/>')
+        parts.append(f'<path d="{sprite_path(rows, x, y)}" fill="{fill}"/>')
+    # coordinates
+    for i in range(8):
+        f = "abcdefgh"[i]
+        parts.append(f'<text class="p" x="{bx + i*SQ + SQ/2}" y="{by + 8*SQ + 24}" font-size="22" fill="{DIM}" text-anchor="middle">{f}</text>')
+        parts.append(f'<text class="p" x="{bx - 18}" y="{by + (7-i)*SQ + SQ/2 + 7}" font-size="22" fill="{DIM}" text-anchor="middle">{i+1}</text>')
+
+    side = "WHITE" if board.turn == chess.WHITE else "BLACK"
+    pieces_word = "the light pieces" if board.turn == chess.WHITE else "the amber pieces"
+    status = f"{side} to move · move {board.fullmove_number}" + ("  · CHECK!" if board.is_check() else "")
+    lastline = "no moves yet. you could be first!"
     if state["moves"]:
         m = state["moves"][-1]
-        lastline = f"last: {m['san']} by @{m['user']}"
-    font = base64.b64encode(FONT.read_bytes()).decode() if FONT.exists() else ""
-    W, H = 460, 520
-    esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">
+        lastline = f"last: {move_label(m['ply'], m['san'])} by @{m['user']}"
+    sy = by + 8 * SQ + 62
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">
   <title id="t">Community chess, game #{state['game']}: {esc(status)}. {esc(lastline)}</title>
-  <!-- pieces: python-chess (cburnett set); font: JetBrains Mono, SIL OFL 1.1 -->
+  <!-- fonts: JetBrains Mono and VT323, SIL OFL 1.1 (see chess/assets) -->
   <style>
-    @font-face {{ font-family: "M"; src: url(data:font/woff2;base64,{font}) format("woff2"); }}
+    @font-face {{ font-family: "M"; src: url(data:font/woff2;base64,{_font('jetbrains-mono-subset.woff2')}) format("woff2"); }}
+    @font-face {{ font-family: "P"; src: url(data:font/woff2;base64,{_font('vt323-subset.woff2')}) format("woff2"); }}
     text {{ font-family: "M", ui-monospace, Menlo, Consolas, monospace; }}
+    .p {{ font-family: "P", "VT323", ui-monospace, monospace; }}
   </style>
-  <defs><clipPath id="fr"><rect width="{W}" height="{H}" rx="12"/></clipPath></defs>
+  <defs><clipPath id="fr"><rect width="{W}" height="{H}" rx="12"/></clipPath>
+    <pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".16"/></pattern></defs>
   <g clip-path="url(#fr)">
     <rect width="{W}" height="{H}" fill="{BG}"/>
     <rect width="{W}" height="30" fill="#121a15"/><rect y="29" width="{W}" height="1" fill="{LINE}"/>
     <circle cx="18" cy="15" r="5" fill="#ff5f6d" opacity=".85"/><circle cx="36" cy="15" r="5" fill="{AMBER}" opacity=".85"/><circle cx="54" cy="15" r="5" fill="{G}" opacity=".7"/>
-    <text x="72" y="20" font-size="13" fill="{DIM}">~/chess  ·  game #{state['game']}</text>
-    {inner}
-    <text x="20" y="486" font-size="15" fill="{G2}">{esc(status)}</text>
-    <text x="20" y="508" font-size="13" fill="{DIM}">{esc(lastline)}</text>
+    <text x="72" y="20" font-size="13" fill="{DIM}">rb@mainframe: ~/chess  ·  game #{state['game']}</text>
+    <text x="22" y="60" font-size="15" fill="{G2}">rb@mainframe<tspan fill="{DIM}">:</tspan><tspan fill="{G}">~$</tspan><tspan fill="{TEXT}"> ./chess --board</tspan></text>
+    {''.join(parts)}
+    <rect x="{bx}" y="{by}" width="{8*SQ}" height="{8*SQ}" fill="url(#sl)"/>
+    <text class="p" x="22" y="{sy}" font-size="26" fill="{AMBER}">&gt; {esc(status)}</text>
+    <text x="22" y="{sy+26}" font-size="14" fill="{TEXT}">  you play {esc(pieces_word)}. pick a move below the board.</text>
+    <text x="22" y="{sy+50}" font-size="14" fill="{DIM}">  {esc(lastline)}</text>
+    <text x="22" y="{sy+80}" font-size="16" fill="{G}">move&gt;</text>
+    <rect x="{22 + 6*0.6*16 + 8}" y="{sy+66}" width="10" height="18" fill="{G}">
+      <animate attributeName="opacity" values="1;0" keyTimes="0;.5" calcMode="discrete" dur="1s" repeatCount="indefinite"/></rect>
   </g>
   <rect x=".75" y=".75" width="{W-1.5}" height="{H-1.5}" rx="12" fill="none" stroke="{LINE}" stroke-width="1.5"/>
 </svg>
@@ -126,7 +220,7 @@ def render_board(state):
 
 # ---------------------------------------------------------------------------- README section
 def issue_link(title):
-    body = "Press **Submit new issue** to play this move. ♟"
+    body = "### 👉 Almost done! Press the green button below to play this move.\n\nNo need to change anything. A bot plays it on the board in about a minute. ♟"
     return f"https://github.com/{REPO}/issues/new?title={quote(title, safe='')}&body={quote(body, safe='')}"
 
 
@@ -143,10 +237,12 @@ def readme_section(state, board_path):
            f'  <img src="./{board_path}" width="460" alt="Community chess board, game #{state["game"]}, {side} to move" />',
            "</p>", "",
            '<p align="center">',
-           f"  <b>Game #{state['game']} · {side} to move · move {board.fullmove_number}</b><br />",
-           "  Anyone can play, one move at a time. Pick a move below, then press <b>Submit new issue</b>.<br />",
-           "  A bot plays it within a minute and adds your name to the board's history.",
+           f"  <b>Game #{state['game']} · {side} to move · move {board.fullmove_number}</b>",
            "</p>", "",
+           "> **How to play (2 clicks, free GitHub account needed)**<br />",
+           "> **1.** Click a square in the table below.<br />",
+           "> **2.** On the page that opens, press the **green button** at the bottom. That's it!<br />",
+           "> A bot plays your move within a minute and adds your name to the board.", "",
            "<details open>", f"<summary><b>👉 Pick {side}'s next move</b></summary>", "<br />", "",
            "| piece | from | play it |", "| :-- | :--: | :-- |"]
     by_from = {}
