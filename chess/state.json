@@ -1,6 +1,6 @@
 {
   "game": 1,
-  "fen": "r1bqkbnr/pppppppp/2n5/8/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 2 2",
+  "fen": "r1bqkb1r/pppppppp/2n2n2/8/4P3/5Q2/PPPP1PPP/RNB1KBNR w KQkq - 3 3",
   "moves": [
     {
       "ply": 0,
@@ -22,10 +22,17 @@
       "san": "Qf3",
       "user": "rooshikeshbhatt",
       "date": "2026-12-15"
+    },
+    {
+      "ply": 3,
+      "uci": "g8f6",
+      "san": "Nf6",
+      "user": "rooshikeshbhatt",
+      "date": "2026-12-18"
     }
   ],
   "players": {
-    "rooshikeshbhatt": 3
+    "rooshikeshbhatt": 4
   },
   "history": []
 }
